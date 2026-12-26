@@ -1,0 +1,43 @@
+
+import os
+import asyncio
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+
+TOKEN = os.getenv("BOT_TOKEN")
+WEBAPP_URL = os.getenv("WEBAPP_URL")
+ADMIN_ID = 529262434
+
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    buttons = [[
+        InlineKeyboardButton(
+            text="⚡ Открыть SuperCMU Numbers",
+            web_app=WebAppInfo(url=WEBAPP_URL)
+        )
+    ]]
+
+    if message.from_user.id == ADMIN_ID:
+        buttons.append([
+            InlineKeyboardButton(
+                text="🛠 Админ-панель",
+                web_app=WebAppInfo(url=WEBAPP_URL + "/admin.html")
+            )
+        ])
+
+    await message.answer(
+        "<b>SUPERCМU NUMBERS</b>\n"
+        "Оптовый маркет · ⚡ Автовыдача",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=buttons),
+        parse_mode="HTML"
+    )
+
+async def main():
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
